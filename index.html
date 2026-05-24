@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pickld — Operating Console (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0A0A0A; --lime:#C8FF00; --dark:#262626; --mid:#737373;
+    --light:#F5F5F5; --line:#E6E6E6; --white:#fff;
+    --green:#16A34A; --amber:#F59E0B; --red:#DC2626; --blue:#2563EB;
+    --radius:14px; --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--light);color:var(--dark);
+    -webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+
+  /* SIDEBAR */
+  .sidebar{width:248px;background:var(--black);color:#cfcfcf;display:flex;flex-direction:column;
+    padding:22px 16px;position:sticky;top:0;height:100vh;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+  .brand .mark{font-weight:800;font-size:20px;letter-spacing:.14em;color:#fff}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(200,255,0,.18)}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-size:14px;
+    font-weight:500;color:#bdbdbd;transition:.15s}
+  .nav a:hover{background:#1b1b1b;color:#fff}
+  .nav a.active{background:var(--lime);color:var(--black);font-weight:600}
+  .nav a .ic{width:18px;text-align:center;font-size:15px}
+  .nav a .badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;
+    padding:1px 7px;border-radius:20px}
+  .nav a.active .badge{background:var(--black);color:var(--lime)}
+  .side-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid #222;font-size:12px;color:#8a8a8a}
+  .side-foot b{color:#cfcfcf;display:block;font-weight:600;font-size:12.5px}
+
+  /* MAIN */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:16px;padding:18px 28px;background:var(--white);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .topbar h1{font-size:18px;font-weight:700;color:var(--black)}
+  .topbar .sub{font-size:12.5px;color:var(--mid)}
+  .topbar .status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;
+    font-weight:600;color:var(--green);background:#ecfdf3;padding:6px 12px;border-radius:20px}
+  .topbar .clock{font-size:12.5px;color:var(--mid);font-variant-numeric:tabular-nums}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(22,163,74,.5);
+    animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+
+  .content{padding:24px 28px 40px;display:flex;flex-direction:column;gap:22px}
+  .section-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin-bottom:2px}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .lab{font-size:12px;color:var(--mid);font-weight:500;display:flex;align-items:center;gap:6px}
+  .kpi .val{font-size:25px;font-weight:800;color:var(--black);margin-top:6px;letter-spacing:-.02em}
+  .kpi .chg{font-size:12px;font-weight:600;margin-top:3px}
+  .up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--mid)}
+  .kpi.accent{background:var(--black);border-color:var(--black)}
+  .kpi.accent .lab{color:#9a9a9a}.kpi.accent .val{color:var(--lime)}
+
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
+  @media(max-width:1080px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .card-head h2{font-size:15px;font-weight:700;color:var(--black)}
+  .card-head .count{background:var(--lime);color:var(--black);font-size:12px;font-weight:700;padding:1px 9px;border-radius:20px}
+  .card-head .hint{margin-left:auto;font-size:12px;color:var(--mid)}
+
+  /* APPROVAL QUEUE */
+  .appr{padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+  .appr-item{border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:11px;padding:13px 14px;
+    display:flex;gap:13px;align-items:flex-start;transition:.2s}
+  .appr-item:hover{border-color:#cfcfcf;background:#fcfcfa}
+  .appr-item .tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;
+    border-radius:6px;flex-shrink:0;margin-top:2px}
+  .t-email{background:#eef2ff;color:#4338ca}.t-social{background:#fef3f2;color:#b42318}
+  .t-buy{background:#fffaeb;color:#b54708}.t-warranty{background:#f0fdf4;color:#15803d}
+  .appr-body{flex:1;min-width:0}
+  .appr-body .ti{font-size:14px;font-weight:600;color:var(--black)}
+  .appr-body .de{font-size:12.5px;color:var(--mid);margin-top:2px;line-height:1.45}
+  .appr-acts{display:flex;gap:7px;margin-top:10px}
+  .btn{font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;color:var(--dark);cursor:pointer;transition:.15s}
+  .btn:hover{border-color:#bbb}
+  .btn.primary{background:var(--lime);border-color:var(--lime);color:var(--black)}
+  .btn.primary:hover{filter:brightness(.94)}
+  .btn.ghost{color:var(--mid)}
+  .empty{padding:26px;text-align:center;color:var(--mid);font-size:13px}
+
+  /* WORKFLOWS */
+  .wf{display:flex;flex-direction:column}
+  .wf-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px}
+  .wf-row:last-child{border-bottom:none}
+  .wf-row .nm{font-weight:600;color:var(--black);flex:1;min-width:0}
+  .wf-row .nm small{display:block;font-weight:400;color:var(--mid);font-size:11.5px;margin-top:1px}
+  .wf-row .sched{color:var(--mid);font-size:12px;width:108px;flex-shrink:0}
+  .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;flex-shrink:0;display:inline-flex;align-items:center;gap:5px}
+  .pill .d{width:6px;height:6px;border-radius:50%}
+  .p-active{background:#ecfdf3;color:#067647}.p-active .d{background:var(--green)}
+  .p-sched{background:#fffaeb;color:#b54708}.p-sched .d{background:var(--amber)}
+  .p-idle{background:#f2f4f7;color:#475467}.p-idle .d{background:#98a2b3}
+
+  /* MAP */
+  .map{display:flex;align-items:stretch;gap:0;padding:20px 18px;overflow-x:auto}
+  .map-col{flex:1;min-width:150px;display:flex;flex-direction:column;gap:8px}
+  .map-col h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mid);margin-bottom:4px;text-align:center}
+  .node{background:var(--light);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;font-weight:600;color:var(--dark);text-align:center}
+  .node.dark{background:var(--black);color:#fff}
+  .node.lime{background:var(--lime);color:var(--black)}
+  .map-arrow{display:flex;align-items:center;justify-content:center;width:34px;flex-shrink:0;color:#cbcbcb;font-size:20px;font-weight:700}
+
+  /* ACTIVITY */
+  .feed{padding:6px 0}
+  .feed-item{display:flex;gap:12px;padding:11px 18px;font-size:13px;align-items:flex-start}
+  .feed-item .fdot{width:8px;height:8px;border-radius:50%;background:var(--lime);margin-top:5px;flex-shrink:0}
+  .feed-item .ft{color:var(--dark)}.feed-item .ft b{font-weight:600}
+  .feed-item .fw{color:var(--mid);font-size:11.5px;margin-top:1px}
+  .feed-item .fwhen{margin-left:auto;color:var(--mid);font-size:11.5px;white-space:nowrap;padding-left:10px}
+
+  /* GUARDRAIL */
+  .guard{background:var(--black);color:#fff;border-radius:var(--radius);padding:15px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .guard .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+  .guard .txt{font-size:13.5px;color:#e6e6e6}
+  .guard .txt b{color:#fff}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--black);color:#fff;padding:13px 18px;border-radius:11px;
+    font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(12px);
+    transition:.25s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast .tk{color:var(--lime);font-weight:700}
+  .mock-flag{font-size:11px;color:var(--mid);text-align:center;padding-top:6px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand"><span class="dot"></span><span class="mark">PICKLD</span></div>
+  <nav class="nav">
+    <a class="active"><span class="ic">▦</span> Dashboard</a>
+    <a><span class="ic">✓</span> Approvals <span class="badge">5</span></a>
+    <a><span class="ic">⚙</span> Workflows &amp; Agents</a>
+    <a><span class="ic">✉</span> Inbox</a>
+    <a><span class="ic">▣</span> Inventory</a>
+    <a><span class="ic">$</span> Finance</a>
+    <a><span class="ic">✎</span> Content</a>
+    <a><span class="ic">⌕</span> SEO &amp; Social</a>
+    <a><span class="ic">⚙</span> Settings</a>
+  </nav>
+  <div class="side-foot">
+    <b>Pickld Pty Ltd</b>
+    Tenant #1 · pickld.com.au<br>Operated by Claude
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <h1>Operating Console</h1>
+      <div class="sub">Good morning, Ben — here's what Claude ran overnight and what needs you.</div>
+    </div>
+    <div class="clock" id="clock"></div>
+    <div class="status"><span class="pulse"></span> All systems nominal</div>
+  </header>
+
+  <div class="content">
+
+    <!-- KPIs -->
+    <div>
+      <div class="section-label">Today at a glance</div>
+      <div class="kpis">
+        <div class="kpi"><div class="lab">Revenue · 30d</div><div class="val">$24,180</div><div class="chg up">▲ 12.4% vs prev</div></div>
+        <div class="kpi"><div class="lab">Orders · 30d</div><div class="val">78</div><div class="chg up">▲ 9 vs prev</div></div>
+        <div class="kpi"><div class="lab">Avg order value</div><div class="val">$311</div><div class="chg flat">— steady</div></div>
+        <div class="kpi"><div class="lab">Cash position · Xero</div><div class="val">$41,920</div><div class="chg up">▲ runway 6.2 mo</div></div>
+        <div class="kpi accent"><div class="lab">Pending your approval</div><div class="val">5</div><div class="chg" style="color:var(--lime)">2 time-sensitive</div></div>
+        <div class="kpi"><div class="lab">Low-stock SKUs</div><div class="val">3</div><div class="chg down">▼ reorder flagged</div></div>
+        <div class="kpi"><div class="lab">Posts shipped · wk</div><div class="val">4</div><div class="chg up">FB + IG</div></div>
+        <div class="kpi"><div class="lab">Emails triaged · today</div><div class="val">12</div><div class="chg flat">3 drafts waiting</div></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- APPROVAL QUEUE -->
+      <div class="card">
+        <div class="card-head"><h2>Approval queue</h2><span class="count" id="apprCount">5</span>
+          <span class="hint">Claude prepared these — one click to action</span></div>
+        <div class="appr" id="apprList">
+
+          <div class="appr-item">
+            <span class="tag t-social">Social</span>
+            <div class="appr-body">
+              <div class="ti">Publish to FB + Instagram — "How to choose a ball machine" guide</div>
+              <div class="de">Carousel + caption drafted from the blog post (PUSUN PP Smart Pro). Image hosted, payload ready. Goes to @pickldaustralia + Pickld FB.</div>
+              <div class="appr-acts">
+                <button class="btn primary" onclick="act(this,'Published to FB + Instagram')">Approve &amp; publish</button>
+                <button class="btn" onclick="act(this,'Opened for editing')">Preview / edit</button>
+                <button class="btn ghost" onclick="act(this,'Dismissed')">Dismiss</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="appr-item">
+            <span class="tag t-email">Email</span>
+            <div class="appr-body">
+              <div class="ti">Reply to customer — J6CR Crystal Blue pre-order ETA</div>
+              <div class="de">Drafted reply to support@ enquiry: confirms mid-2026 batch, free AU shipping over $150, offers to reserve. Tone matches brand voice.</div>
+              <div class="appr-acts">
+                <button class="btn primary" onclick="act(this,'Reply sent')">Approve &amp; send</button>
+                <button class="btn" onclick="act(this,'Opened for editing')">Read / edit</button>
+                <button class="btn ghost" onclick="act(this,'Dismissed')">Dismiss</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="appr-item">
+            <span class="tag t-buy">Purchase</span>
+            <div class="appr-body">
+              <div class="ti">Reorder PO — Friday Aura (Black) · 12 units</div>
+              <div class="de">On hand 4, below reorder point of 6. 7-day sales velocity 1.3/day; forecast stock-out in ~3 days. Supplier lead time 10 days. Est. cost $1,560.</div>
+              <div class="appr-acts">
+                <button class="btn primary" onclick="act(this,'PO approved — drafted to supplier')">Approve PO</button>
+                <button class="btn" onclick="act(this,'Adjusted quantity')">Adjust qty</button>
+                <button class="btn ghost" onclick="act(this,'Held')">Hold</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="appr-item">
+            <span class="tag t-warranty">Warranty</span>
+            <div class="appr-body">
+              <div class="ti">Warranty claim #1042 — RPM Friction Pro V2 (defective)</div>
+              <div class="de">Order 60+ days old. Claude verified against policy + RPM warranty. Recommends replacement. Draft response + RPM claim ready.</div>
+              <div class="appr-acts">
+                <button class="btn primary" onclick="act(this,'Replacement approved')">Approve replacement</button>
+                <button class="btn" onclick="act(this,'Opened claim')">Review</button>
+                <button class="btn ghost" onclick="act(this,'Dismissed')">Dismiss</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="appr-item">
+            <span class="tag t-email">Broadcast</span>
+            <div class="appr-body">
+              <div class="ti">Email broadcast — "New arrivals: Friday foam paddles" · 150 subscribers</div>
+              <div class="de">Resend broadcast drafted (Aura + Aura Pro). Segment: engaged buyers. Send window: Thu 6pm AEST. Est. open rate 38%.</div>
+              <div class="appr-acts">
+                <button class="btn primary" onclick="act(this,'Broadcast scheduled')">Approve &amp; schedule</button>
+                <button class="btn" onclick="act(this,'Opened for editing')">Preview / edit</button>
+                <button class="btn ghost" onclick="act(this,'Dismissed')">Dismiss</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- WORKFLOWS -->
+      <div class="card">
+        <div class="card-head"><h2>Workflows &amp; agents</h2><span class="hint">9 modules</span></div>
+        <div class="wf">
+          <div class="wf-row"><div class="nm">Blog → FB/IG publishing<small>pipeline · Make webhook</small></div><div class="sched">ran 2h ago</div><span class="pill p-active"><span class="d"></span>Active</span></div>
+          <div class="wf-row"><div class="nm">Inbox triage + drafts<small>skill · Gmail</small></div><div class="sched">daily 8:00</div><span class="pill p-active"><span class="d"></span>Active</span></div>
+          <div class="wf-row"><div class="nm">SKU demand forecast<small>skill · Sheets ← Shopify</small></div><div class="sched">weekly Mon</div><span class="pill p-sched"><span class="d"></span>Scheduled</span></div>
+          <div class="wf-row"><div class="nm">Cash-flow / P&amp;L model<small>skill · Sheets ← Xero</small></div><div class="sched">weekly Mon</div><span class="pill p-sched"><span class="d"></span>Scheduled</span></div>
+          <div class="wf-row"><div class="nm">Margin check<small>pickld-financial-margin-check</small></div><div class="sched">monthly</div><span class="pill p-sched"><span class="d"></span>Scheduled</span></div>
+          <div class="wf-row"><div class="nm">Add product<small>pickld-add-product · agent for Chris</small></div><div class="sched">on demand</div><span class="pill p-idle"><span class="d"></span>Ready</span></div>
+          <div class="wf-row"><div class="nm">Blog / content<small>pickld-add-blog-post</small></div><div class="sched">on demand</div><span class="pill p-idle"><span class="d"></span>Ready</span></div>
+          <div class="wf-row"><div class="nm">Warranty claims<small>warranty-claim agent</small></div><div class="sched">1 open</div><span class="pill p-active"><span class="d"></span>Active</span></div>
+          <div class="wf-row"><div class="nm">Theme version control<small>Shopify ↔ GitHub sync</small></div><div class="sched">on push</div><span class="pill p-active"><span class="d"></span>Active</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORCHESTRATION MAP -->
+    <div class="card">
+      <div class="card-head"><h2>How it works — orchestration map</h2><span class="hint">store → Claude → workflows → you</span></div>
+      <div class="map">
+        <div class="map-col"><h4>Tenant data</h4>
+          <div class="node">Shopify</div><div class="node">Gmail</div><div class="node">Xero</div><div class="node">Sheets</div></div>
+        <div class="map-arrow">→</div>
+        <div class="map-col"><h4>Orchestration</h4>
+          <div class="node dark">Claude</div><div class="node">Skills</div><div class="node">Agents</div><div class="node">Routines</div></div>
+        <div class="map-arrow">→</div>
+        <div class="map-col"><h4>Workflows</h4>
+          <div class="node">Marketing</div><div class="node">Merchandising</div><div class="node">Comms</div><div class="node">Ops</div><div class="node">Finance</div></div>
+        <div class="map-arrow">→</div>
+        <div class="map-col"><h4>Gate</h4>
+          <div class="node lime">Approval queue</div><div class="node" style="font-size:11.5px">send / buy / money</div></div>
+        <div class="map-arrow">→</div>
+        <div class="map-col"><h4>You</h4>
+          <div class="node dark">Ben + Chris</div><div class="node" style="font-size:11.5px">approve &amp; steer</div></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="card">
+      <div class="card-head"><h2>Recent activity</h2><span class="hint">what Claude did autonomously</span></div>
+      <div class="feed">
+        <div class="feed-item"><span class="fdot"></span><div><div class="ft"><b>Published 4 social posts</b> — Friday Aura, J6CR, J2CR, RPM Q2 vs Selkirk</div><div class="fw">Blog → FB/IG pipeline · @pickldaustralia + FB</div></div><div class="fwhen">2h ago</div></div>
+        <div class="feed-item"><span class="fdot"></span><div><div class="ft"><b>Triaged 12 inbox emails</b> — labelled, 3 replies drafted for approval</div><div class="fw">Inbox triage · support@pickld.com.au</div></div><div class="fwhen">3h ago</div></div>
+        <div class="feed-item"><span class="fdot"></span><div><div class="ft"><b>Updated inventory master</b> from Shopify — flagged 3 SKUs below reorder point</div><div class="fw">Ops · Sheets ← Shopify</div></div><div class="fwhen">today 06:00</div></div>
+        <div class="feed-item"><span class="fdot"></span><div><div class="ft"><b>Refreshed SKU demand forecast</b> — Friday Aura trending up 18%</div><div class="fw">Finance · Sheets ← Shopify</div></div><div class="fwhen">1d ago</div></div>
+        <div class="feed-item"><span class="fdot"></span><div><div class="ft"><b>Logged warranty claim #1076</b> — RPM Friction Pro V2, recommended replacement</div><div class="fw">warranty-claim agent · Notion</div></div><div class="fwhen">1d ago</div></div>
+      </div>
+    </div>
+
+    <!-- GUARDRAIL -->
+    <div class="guard">
+      <span class="k">The line</span>
+      <span class="txt"><b>read · model · draft · flag</b> = autonomous &nbsp;&nbsp;|&nbsp;&nbsp; <b>send · buy · move money</b> = always your one click</span>
+    </div>
+
+    <div class="mock-flag">Mockup · illustrative data · Pickld Pty Ltd operating console concept</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="tk">✓</span> <span id="toastMsg"></span></div>
+
+<script>
+  // live clock
+  function tick(){
+    const d=new Date();
+    document.getElementById('clock').textContent =
+      d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})+' · '+
+      d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+  }
+  tick(); setInterval(tick,1000*30);
+
+  // approve/reject interactions
+  function act(btn,msg){
+    const item=btn.closest('.appr-item');
+    item.style.transition='.3s'; item.style.opacity='0'; item.style.transform='translateX(14px)';
+    setTimeout(()=>{
+      item.remove();
+      const list=document.getElementById('apprList');
+      const left=list.querySelectorAll('.appr-item').length;
+      document.getElementById('apprCount').textContent=left;
+      document.querySelector('.nav .badge').textContent=left;
+      if(left===0){list.innerHTML='<div class="empty">Inbox zero — nothing waiting on you. Claude will surface the next decision here.</div>';}
+    },300);
+    showToast(msg);
+  }
+  let tt;
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    document.getElementById('toastMsg').textContent=msg;
+    t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2400);
+  }
+</script>
+</body>
+</html>
